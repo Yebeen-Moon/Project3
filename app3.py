@@ -19,7 +19,7 @@ import seaborn as sns
 from sklearn.metrics import (accuracy_score, precision_score, recall_score,
                              f1_score, confusion_matrix)
 
-from project3_service import (
+from project3_service_수정 import (
     TARGETS, CAT, NUM, POST,
     load_data, split_lots, default_specs, label_data,
     train_cls, train_reg, spec_table, calc_cpk,
