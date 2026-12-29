@@ -103,7 +103,7 @@ def get_reg(t):
     return train_reg(train, val, test, features, t)
 
 # 화면 구성
-if page == "1. 데이터 탐색":
+if page == "1. 데이터 탐색": # Train/Val/Test 요약표, LOT·범주·양/불 필터링
     a, b, c, d = st.columns(4)
     a.metric("Wafer", len(df))
     b.metric("Lot", df["LOT"].nunique())
@@ -125,7 +125,7 @@ if page == "1. 데이터 탐색":
     if state != "전체":
         out = out[out["Total_y"] == int(state == "불량")]
     st.dataframe(out, width="stretch")
-
+# %% 변수 분포 히스토그램, 요약 통계, 챔버/전구체별 박스 플롯
 elif page == "2. Histogram":
     col = st.selectbox("Variable", NUM + POST + TARGETS)
     fig, ax = plt.subplots(figsize=(10, 4))
@@ -141,7 +141,7 @@ elif page == "2. Histogram":
     fig, ax = plt.subplots(figsize=(10, 4))
     sns.boxplot(data=df, x=group, y=col, ax=ax)
     show_plot(fig)
-
+# %% 웨이퍼 단위 / LOT 평균 시계열과 분할 경계선 그래프
 elif page == "3. Line Chart":
     col = st.selectbox("Variable", NUM + POST + TARGETS)
     group = st.selectbox("표시 단위", ["Wafer", "Lot 평균"])
@@ -160,7 +160,7 @@ elif page == "3. Line Chart":
     ax.legend()
     fig.autofmt_xdate()
     show_plot(fig)
-
+# %% Train 기준 수치형 상관관계 히트맵, 선택 Target(Depo_THK)과의 막대 그래프, 범주별 평균/표준편차
 elif page == "4. 상관관계":
     st.caption("Feature 선정에는 Train 데이터만 사용합니다.")
     cols = [c for c in available if c in NUM] + TARGETS
@@ -172,7 +172,8 @@ elif page == "4. 상관관계":
     for c in CAT:
         st.dataframe(train.groupby(c)[target].agg(["count", "mean", "std"]))
     st.caption("상관계수는 인과관계를 보장하지 않습니다.")
-
+# %% Feature별 LSL/USL을 편집해 Cpk(LOT 내)·Ppk(전체) 계산
+# Feature: 모델에 입력으로 넣어 주는 설명 변수(입력 컬럼)
 elif page == "5. SPEC / Cpk":
     st.caption("3σ는 통계적 참고 경계이며 제품 SPEC과 다릅니다. Feature별 실제 LSL/USL을 입력하세요.")
     edited = st.data_editor(
@@ -184,7 +185,7 @@ elif page == "5. SPEC / Cpk":
     st.caption("Lot 내 pooled σ를 Cpk, 전체 σ를 Ppk에 사용합니다. "
                "혼합 레시피·불안정 공정의 값은 참고용이며 σ=0이면 계산하지 않습니다. "
                "이 표의 SPEC 수정은 Cpk에만 적용됩니다.")
-
+# %% Validation F1 기준 최고 모델 선정, Test 지표, 혼동 행렬, 순열 중요도(Permutation Importance)
 elif page == "6. 분류 모델":
     st.caption("Train 학습 → Validation F1 모델 선정 → Test 최종 평가")
     try:
@@ -198,13 +199,14 @@ elif page == "6. 분류 모델":
                     annot=True, fmt="d", cmap="Blues", ax=ax, xticklabels=["OK","NG"], yticklabels=["OK","NG"])
         ax.set(xlabel="Predicted", ylabel="Actual")
         show_plot(fig)
-        st.subheader("Feature Importance (Validation, F1 감소량)")
+        st.subheader("Permutation Importance (Validation, F1 감소량)")
         st.bar_chart(r["importance"])
         st.caption("정확도만 높아도 불량을 놓칠 수 있으므로 Recall과 F1을 함께 확인하세요.")
     except ValueError as e:
         st.error(str(e))
-
+# %% Validation RMSE 기준 최고 모델 선정, Test 지표, 실제-예측 산점도, 잔차도, 순열 중요도(Permutation Importance)
 elif page == "7. 회귀 모델":
+    st.caption("Train 학습 → Validation MAE 모델 선정 → Test 최종 평가")
     with st.spinner("회귀 모델 학습 중..."):
         r = get_reg(target)
     st.dataframe(r["table"], width="stretch")
@@ -225,10 +227,10 @@ elif page == "7. 회귀 모델":
         ax.axhline(0, color="red", linestyle="--")
         ax.set(xlabel="Predicted", ylabel="Residual")
         show_plot(fig)
-    st.subheader("Feature Importance (Validation, MAE 증가량)")
+    st.subheader("Permutation Importance (Validation, MAE 증가량)")
     st.bar_chart(r["importance"])
-
-# 통합 예측 화면에 필요한 모델 준비
+    st.caption("평균 오차(MAE)만 작아도 큰 편차나 이상치 예측을 놓칠 수 있으므로 RMSE와 R²를 함께 확인하세요.")
+# %% 통합 예측 화면에 필요한 모델 준비
 if page in ["8. 유 / 불 확인", "9. Target 예측", "10. 실시간 FDC"]:
     try:
         with st.spinner("분류 및 회귀 모델 준비 중..."):
@@ -237,7 +239,7 @@ if page in ["8. 유 / 불 확인", "9. Target 예측", "10. 실시간 FDC"]:
     except ValueError as e:
         st.error(str(e))
         st.stop()
-
+# %% Test 전체의 HOLD/PASS 결과와 미검출·오검출 필터링
 if page == "8. 유 / 불 확인":
     result = pd.concat([test[["LOT","WF","Time"]+TARGETS+["Total_y"]],
                         predict_all(test, features, specs, classifiers, regressors)], axis=1)
@@ -256,7 +258,7 @@ if page == "8. 유 / 불 확인":
     elif choice == "오검출":
         result = result[(actual==0)&(pred==1)]
     st.dataframe(result, width="stretch")
-
+# %% 공정·전처리 값을 수동 입력해 VM 예측치와 모의 Interlock 확인(Train 범위 이탈 경고 포함)
 elif page == "9. Target 예측":
     st.caption("공정 완료 직후의 센서·공정 전 계측값을 입력합니다. POST 측정값은 필요하지 않습니다.")
     inp = {}
@@ -280,7 +282,7 @@ elif page == "9. Target 예측":
         outside = [c for c in features if c in NUM and not train[c].min() <= inp[c] <= train[c].max()]
         if outside:
             st.warning("Train 범위 외 입력: "+", ".join(outside)+" / 예측 신뢰도 확인 필요")
-
+# %% Test 웨이퍼를 1초 간격 재생하며 HOLD 시 자동 일시정지, 센서 상태·최근 50개 추이·이력 표시
 elif page == "10. 실시간 FDC":
     st.warning("실제 장비 연결이 아닌 Test wafer 시간순 재생입니다. HOLD는 모의 Interlock입니다.")
     replay = pd.concat([test[["LOT","WF","Time"]+NUM+TARGETS+["Total_y"]],
