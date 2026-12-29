@@ -240,7 +240,7 @@ elif page == "5. SPEC / Cpk":
                                                                "3σ LCL",
                                                                "3σ UCL"],width="stretch")
     st.dataframe(calc_cpk(df,edited).round(4),width="stretch",hide_index=True)
-    st.caption("Cpk는 LOT 내 pooled σ, Ppk는 전체 σ를 사용합니다. ","이 표의 SPEC 변경은 Cpk·Ppk에만 적용됩니다.")
+    st.caption("Cpk는 LOT 내 pooled σ, Ppk는 전체 σ를 사용합니다. 이 표의 SPEC 변경은 Cpk·Ppk에만 적용됩니다.")
 
 # ==================================================
 # 10. 분류 모델
