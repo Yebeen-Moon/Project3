@@ -234,7 +234,7 @@ elif page == "4. 상관관계":
 # ==================================================
 
 elif page == "5. SPEC / Cpk":
-    st.caption("관리한계(3σ)와 제품 SPEC은 다릅니다. ","LSL/USL을 입력하세요.")
+    st.caption("관리한계(3σ)와 제품 SPEC은 다릅니다. LSL/USL을 입력하세요.")
     edited = st.data_editor(spec_table(train, specs),disabled=["Feature",
                                                                "Train mean",
                                                                "3σ LCL",
