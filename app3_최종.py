@@ -16,7 +16,7 @@ from sklearn.metrics import (
     f1_score
 )
 
-from project3_service import (
+from project3_service_최종 import (
 
     TARGETS,
     CAT,
