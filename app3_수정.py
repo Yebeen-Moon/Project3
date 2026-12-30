@@ -98,7 +98,7 @@ with st.sidebar.expander("SPEC 설정",expanded=False):
     if mode == "직접 입력":
         l = st.number_input("Depo LSL (Å)",value=3800)
         u = st.number_input("Depo USL (Å)",value=4200)
-        pu = st.number_input("Particle USL",min_value=0.0,value=float(round(specs["Particle"][1],2))
+        pu = st.number_input("Particle USL",min_value=0.0,value=float(round(specs["Particle"][1],2)))
         if l >= u:
             st.error("LSL은 USL보다 작아야 합니다.")
             st.stop()
