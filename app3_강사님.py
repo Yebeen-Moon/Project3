@@ -1,6 +1,6 @@
 import streamlit as st
 
-import project3_service  as ai
+import project3_service_강사님  as ai
 from streamlit.web import cli as stcli
 import sys
 import pandas as pd
